@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CodeGuard 🛡️</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;
+  --border:#30363d;--text:#e6edf3;--muted:#8b949e;
+  --accent:#58a6ff;--accent2:#1f6feb;
+  --ok:#3fb950;--warn:#d29922;--danger:#f85149;--info:#58a6ff;
+  --critical:#ff7b72;--high:#f0883e;--medium:#e3b341;
+  --radius:8px;--font:'Segoe UI',system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;gap:12px;
+}
+header h1{font-size:18px;font-weight:700;letter-spacing:.3px}
+header h1 span{color:var(--accent)}
+.badge{background:var(--accent2);color:#fff;font-size:11px;
+  padding:2px 8px;border-radius:20px;font-weight:600}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 53px)}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:20px;display:flex;flex-direction:column;gap:16px;
+}
+.sidebar label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.sidebar input[type=text]{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);padding:9px 12px;
+  font-size:13px;outline:none;transition:border .15s;
+}
+.sidebar input[type=text]:focus{border-color:var(--accent)}
+.toggle-row{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.toggle-row input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.toggle-row span{font-size:13px}
+
+.btn{
+  width:100%;padding:11px;border:none;border-radius:var(--radius);
+  font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;
+}
+.btn-primary{background:var(--accent2);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-sm{
+  padding:6px 14px;font-size:12px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);cursor:pointer;width:auto;
+}
+.btn-sm:hover{background:var(--border)}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* progress bar */
+.progress-wrap{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;display:none}
+.progress-bar{height:100%;background:var(--accent2);border-radius:4px;transition:width .3s;width:0%}
+
+/* ── MAIN PANEL ── */
+.main{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+
+/* ── STATUS LOG ── */
+.status-log{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 16px;font-size:12px;color:var(--muted);min-height:38px;
+  display:flex;align-items:center;gap:8px;
+}
+.spinner{
+  width:14px;height:14px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .7s linear infinite;flex-shrink:0;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-btn{
+  padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-size:12px;cursor:pointer;
+  transition:all .15s;
+}
+.filter-btn.active,.filter-btn:hover{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.filter-btn[data-sev=critical].active{background:var(--critical);border-color:var(--critical)}
+.filter-btn[data-sev=high].active{background:var(--high);border-color:var(--high)}
+.filter-btn[data-sev=medium].active{background:var(--medium);border-color:var(--medium);color:#000}
+.filter-btn[data-sev=info].active{background:var(--info);border-color:var(--info)}
+.search-box{
+  margin-left:auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;color:var(--text);font-size:12px;
+  outline:none;width:200px;
+}
+.search-box:focus{border-color:var(--accent)}
+
+/* ── ISSUE CARDS ── */
+.file-group{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+}
+.file-header{
+  background:var(--surface2);padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;user-select:none;
+}
+.file-header:hover{background:var(--border)}
+.file-name{font-size:12px;font-weight:600;font-family:monospace;color:var(--accent)}
+.file-count{font-size:11px;color:var(--muted)}
+.file-body{display:none;padding:4px 0}
+.file-body.open{display:block}
+
+.issue{
+  padding:8px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:10px;font-size:13px;
+}
+.issue:last-child{border-bottom:none}
+.issue:hover{background:rgba(255,255,255,.03)}
+.sev-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;
+}
+.sev-dot.critical{background:var(--critical)}
+.sev-dot.high{background:var(--high)}
+.sev-dot.medium{background:var(--medium)}
+.sev-dot.info{background:var(--info)}
+.sev-dot.error{background:var(--danger)}
+.issue-body{flex:1;min-width:0}
+.issue-msg{color:var(--text);line-height:1.4}
+.issue-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.sev-tag{
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;
+  flex-shrink:0;text-transform:uppercase;letter-spacing:.5px;
+}
+.sev-tag.critical{background:rgba(248,81,73,.15);color:var(--critical)}
+.sev-tag.high{background:rgba(240,136,62,.15);color:var(--high)}
+.sev-tag.medium{background:rgba(227,179,65,.15);color:var(--medium)}
+.sev-tag.info{background:rgba(88,166,255,.15);color:var(--info)}
+.sev-tag.error{background:rgba(248,81,73,.15);color:var(--danger)}
+.snippet{
+  font-family:monospace;font-size:11px;color:var(--muted);
+  background:var(--bg);border-radius:4px;padding:4px 8px;
+  margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* ── SECURITY FILES & FIXES ── */
+.section-title{font-size:13px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.file-list{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 16px;
+}
+.file-list li{font-size:13px;padding:3px 0;color:var(--ok);list-style:none}
+.file-list li::before{content:"✅ ";margin-right:4px}
+
+/* ── EMPTY STATE ── */
+.empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:60px 20px;gap:12px;
+  color:var(--muted);text-align:center;
+}
+.empty-icon{font-size:48px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:22px">🛡️</span>
+  <h1>Code<span>Guard</span></h1>
+  <span class="badge">v1.0</span>
+  <span style="margin-left:auto;font-size:12px;color:var(--muted)">Code Review & Security Hardening</span>
+</header>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <label>Project Path</label>
+      <input type="text" id="pathInput" placeholder="C:\path\to\your\project" />
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label>Options</label>
+      <label class="toggle-row">
+        <input type="checkbox" id="optFix"/>
+        <span>🔧 Auto-fix issues</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="optSecure" checked/>
+        <span>🛡️ Generate security files</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="optNoNet"/>
+        <span>✈️ Offline mode (skip PyPI)</span>
+      </label>
+    </div>
+
+    <button class="btn btn-primary" id="scanBtn" onclick="startScan()">
+      🔍 &nbsp;Scan Project
+    </button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Summary stats -->
+    <div id="statsArea" style="display:none">
+      <label style="margin-bottom:8px">Results</label>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-num" id="sCritical" style="color:var(--critical)">0</div><div class="stat-label">Critical</div></div>
+        <div class="stat"><div class="stat-num" id="sHigh" style="color:var(--high)">0</div><div class="stat-label">High</div></div>
+        <div class="stat"><div class="stat-num" id="sMedium" style="color:var(--medium)">0</div><div class="stat-label">Medium</div></div>
+        <div class="stat"><div class="stat-num" id="sInfo" style="color:var(--info)">0</div><div class="stat-label">Info</div></div>
+      </div>
+      <div class="stat" style="margin-top:8px">
+        <div class="stat-num" id="sTotal">0</div>
+        <div class="stat-label">Total Issues</div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;font-size:11px;color:var(--muted);line-height:1.6">
+      Supports: Python · JS/TS · PHP · Java<br>
+      + requirements.txt CVE check
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainPanel">
+
+    <div class="status-log" id="statusLog">
+      <div class="spinner" id="spinner"></div>
+      <span id="statusText">Enter a project path and click Scan.</span>
+    </div>
+
+    <!-- Filter bar (hidden until results) -->
+    <div class="filter-bar" id="filterBar" style="display:none">
+      <button class="filter-btn active" data-sev="all" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" data-sev="critical" onclick="setFilter('critical',this)">🔴 Critical</button>
+      <button class="filter-btn" data-sev="high" onclick="setFilter('high',this)">🟠 High</button>
+      <button class="filter-btn" data-sev="medium" onclick="setFilter('medium',this)">🟡 Medium</button>
+      <button class="filter-btn" data-sev="info" onclick="setFilter('info',this)">🔵 Info</button>
+      <input class="search-box" id="searchBox" placeholder="Search issues…" oninput="renderIssues()"/>
+    </div>
+
+    <!-- Issue list -->
+    <div id="issueList"></div>
+
+    <!-- Security files written -->
+    <div id="secFilesArea" style="display:none">
+      <div class="section-title">Security Files Generated</div>
+      <ul class="file-list" id="secFilesList"></ul>
+    </div>
+
+    <!-- Fixes applied -->
+    <div id="fixesArea" style="display:none">
+      <div class="section-title">Auto-fixes Applied</div>
+      <div class="file-list" id="fixesList" style="color:var(--text)"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-icon">✅</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text)">No issues found!</div>
+      <div>Your project looks clean.</div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let allIssues = [];
+let activeFilter = 'all';
+const STEPS = 5; // analyzers count
+let stepsDone = 0;
+
+function setStatus(msg, spinning=false){
+  document.getElementById('statusText').textContent = msg;
+  document.getElementById('spinner').style.display = spinning ? 'block' : 'none';
+}
+
+function setFilter(sev, btn){
+  activeFilter = sev;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIssues();
+}
+
+function renderIssues(){
+  const search = (document.getElementById('searchBox')?.value||'').toLowerCase();
+  let filtered = allIssues;
+  if(activeFilter !== 'all') filtered = filtered.filter(i=>i.severity===activeFilter);
+  if(search) filtered = filtered.filter(i=>
+    (i.message||'').toLowerCase().includes(search)||
+    (i.file||'').toLowerCase().includes(search)||
+    (i.snippet||'').toLowerCase().includes(search)
+  );
+
+  const list = document.getElementById('issueList');
+  if(!filtered.length && allIssues.length){
+    list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div>No issues match your filter.</div></div>';
+    return;
+  }
+
+  // Group by file
+  const byFile = {};
+  filtered.forEach(iss=>{
+    const f = iss.file||'Unknown';
+    if(!byFile[f]) byFile[f]=[];
+    byFile[f].push(iss);
+  });
+
+  const ICONS = {critical:'🔴',high:'🟠',medium:'🟡',info:'🔵',error:'❌'};
+  let html = '';
+  for(const [file, issues] of Object.entries(byFile)){
+    const short = file.replace(/\\/g,'/').split('/').slice(-2).join('/');
+    html += `<div class="file-group">
+      <div class="file-header" onclick="toggleFile(this)">
+        <span class="file-name" title="${file}">📄 ${short}</span>
+        <span class="file-count">${issues.length} issue${issues.length>1?'s':''} ▾</span>
+      </div>
+      <div class="file-body open">`;
+    issues.forEach(iss=>{
+      const sev = iss.severity||'info';
+      const snip = iss.snippet ? `<div class="snippet">${escHtml(iss.snippet)}</div>` : '';
+      html += `<div class="issue">
+        <div class="sev-dot ${sev}"></div>
+        <div class="issue-body">
+          <div class="issue-msg">${escHtml(iss.message||'')}</div>
+          <div class="issue-meta">Line ${iss.line||'?'} · ${escHtml(iss.type||'')}</div>
+          ${snip}
+        </div>
+        <span class="sev-tag ${sev}">${sev}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+  list.innerHTML = html;
+}
+
+function toggleFile(hdr){
+  const body = hdr.nextElementSibling;
+  body.classList.toggle('open');
+  const cnt = hdr.querySelector('.file-count');
+  cnt.textContent = cnt.textContent.replace(/[▴▾]/,body.classList.contains('open')?'▾':'▴');
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateStats(bySev){
+  document.getElementById('statsArea').style.display='block';
+  document.getElementById('sCritical').textContent = bySev.critical||0;
+  document.getElementById('sHigh').textContent     = bySev.high||0;
+  document.getElementById('sMedium').textContent   = bySev.medium||0;
+  document.getElementById('sInfo').textContent     = bySev.info||0;
+  document.getElementById('sTotal').textContent    = Object.values(bySev).reduce((a,b)=>a+b,0);
+}
+
+function startScan(){
+  const path = document.getElementById('pathInput').value.trim();
+  if(!path){ alert('Please enter a project path.'); return; }
+
+  allIssues = [];
+  stepsDone = 0;
+  document.getElementById('issueList').innerHTML = '';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('secFilesArea').style.display='none';
+  document.getElementById('fixesArea').style.display='none';
+  document.getElementById('filterBar').style.display='none';
+  document.getElementById('statsArea').style.display='none';
+  document.getElementById('progressWrap').style.display='block';
+  document.getElementById('progressBar').style.width='5%';
+  document.getElementById('scanBtn').disabled=true;
+  setStatus('Starting scan…', true);
+
+  const fix    = document.getElementById('optFix').checked ? '1':'0';
+  const secure = document.getElementById('optSecure').checked ? '1':'0';
+  const nonet  = document.getElementById('optNoNet').checked ? '1':'0';
+
+  const url = `/api/scan?path=${encodeURIComponent(path)}&fix=${fix}&secure=${secure}&no_network=${nonet}`;
+  const es = new EventSource(url);
+
+  es.onmessage = e => {
+    const msg = JSON.parse(e.data);
+
+    if(msg.type === 'status'){
+      setStatus(msg.message, true);
+    }
+    else if(msg.type === 'partial'){
+      stepsDone++;
+      document.getElementById('progressBar').style.width = Math.min(90, stepsDone/STEPS*85+5)+'%';
+    }
+    else if(msg.type === 'fixes' && msg.fixes?.length){
+      const area = document.getElementById('fixesArea');
+      const list = document.getElementById('fixesList');
+      area.style.display='block';
+      let h='';
+      msg.fixes.forEach(f=>{
+        h+=`<div style="margin-bottom:8px"><div style="font-family:monospace;font-size:12px;color:var(--accent)">${escHtml(f.file)}</div>`;
+        f.changes.forEach(c=>{ h+=`<div style="font-size:12px;color:var(--ok);padding-left:12px">${escHtml(c)}</div>`; });
+        h+='</div>';
+      });
+      list.innerHTML=h;
+    }
+    else if(msg.type === 'security_files' && msg.files?.length){
+      const area = document.getElementById('secFilesArea');
+      const list = document.getElementById('secFilesList');
+      area.style.display='block';
+      list.innerHTML = msg.files.map(f=>`<li>${escHtml(f)}</li>`).join('');
+    }
+    else if(msg.type === 'done'){
+      es.close();
+      document.getElementById('progressBar').style.width='100%';
+      document.getElementById('scanBtn').disabled=false;
+      document.getElementById('spinner').style.display='none';
+
+      allIssues = msg.result.issues || [];
+      const bySev = msg.result.by_severity || {};
+      updateStats(bySev);
+
+      if(allIssues.length){
+        document.getElementById('filterBar').style.display='flex';
+        renderIssues();
+        setStatus(`Scan complete — ${msg.result.total} issue(s) found.`);
+      } else {
+        document.getElementById('emptyState').style.display='flex';
+        setStatus('Scan complete — no issues found ✅');
+      }
+
+      setTimeout(()=>{
+        document.getElementById('progressWrap').style.display='none';
+      }, 1000);
+    }
+    else if(msg.type === 'error'){
+      es.close();
+      setStatus('Error: ' + msg.message, false);
+      document.getElementById('scanBtn').disabled=false;
+      document.getElementById('progressWrap').style.display='none';
+    }
+  };
+
+  es.onerror = () => {
+    es.close();
+    setStatus('Connection error — is the server running?', false);
+    document.getElementById('scanBtn').disabled=false;
+  };
+}
+
+// Allow Enter key in path input
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('pathInput').addEventListener('keydown', e=>{
+    if(e.key==='Enter') startScan();
+  });
+});
+</script>
+</body>
+</html>
