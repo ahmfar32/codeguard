@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CodeGuard 🛡️ — Code Review & Security Hardening</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--ok:#3fb950;--warn:#f0883e;--danger:#ff7b72}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* HERO */
+.hero{text-align:center;padding:80px 24px 60px}
+.hero-icon{font-size:72px;line-height:1;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,6vw,56px);font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 32px;line-height:1.6}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:opacity .15s}
+.btn-primary{background:#1f6feb;color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--border)}
+
+/* FEATURES */
+.section{padding:60px 24px;max-width:1000px;margin:0 auto}
+.section-title{text-align:center;font-size:28px;font-weight:700;margin-bottom:8px}
+.section-sub{text-align:center;color:var(--muted);margin-bottom:40px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.card-icon{font-size:32px;margin-bottom:12px}
+.card h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* CHECKS TABLE */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check-group{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.check-group h4{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--accent)}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.check-item:last-child{border:none}
+.sev{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;flex-shrink:0;margin-top:1px}
+.sev.c{background:rgba(255,123,114,.15);color:var(--danger)}
+.sev.h{background:rgba(240,136,62,.15);color:var(--warn)}
+.sev.m{background:rgba(227,179,65,.15);color:#e3b341}
+.sev.i{background:rgba(88,166,255,.15);color:var(--accent)}
+
+/* INSTALL */
+.install-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:600px;margin:0 auto}
+.code{background:#0d1117;border-radius:8px;padding:14px 18px;font-family:monospace;font-size:13px;color:#79c0ff;margin:8px 0;overflow-x:auto}
+.code .c{color:var(--muted)}
+
+/* FOOTER */
+footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+
+@media(max-width:600px){.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-icon">🛡️</div>
+  <h1>Code<span>Guard</span></h1>
+  <p>Scan your project, auto-fix issues, and add security files — in one command.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="https://github.com/ahmfar32/codeguard">⬇️ &nbsp;Get on GitHub</a>
+    <a class="btn btn-outline" href="https://github.com/ahmfar32/codeguard#readme">📖 &nbsp;Docs</a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">What it does</div>
+  <div class="section-sub">Three commands. Zero config.</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3>Scan</h3>
+      <p>Finds security holes, bad patterns and outdated deps in Python, JS, PHP and Java.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3>Auto-Fix</h3>
+      <p>Fixes bare excepts, flags hardcoded secrets with inline comments automatically.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h3>Secure</h3>
+      <p>Generates SECURITY.md, .env.example, dependabot.yml, CODEOWNERS and pre-commit hooks.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <h3>CVE Check</h3>
+      <p>Checks requirements.txt against known CVEs and flags outdated packages via PyPI.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h3>Web UI</h3>
+      <p>Beautiful browser interface with live streaming results, filters and severity stats.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Fast</h3>
+      <p>Pure Python, no external dependencies for core scanning. Install and go.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">What it checks</div>
+  <div class="section-sub">Covers the most common vulnerabilities per language.</div>
+  <div class="checks">
+    <div class="check-group">
+      <h4>🐍 Python</h4>
+      <div class="check-item"><span class="sev c">CRIT</span>Hardcoded secrets</div>
+      <div class="check-item"><span class="sev h">HIGH</span>eval() / exec()</div>
+      <div class="check-item"><span class="sev h">HIGH</span>SQL injection</div>
+      <div class="check-item"><span class="sev h">HIGH</span>os.system() shell injection</div>
+      <div class="check-item"><span class="sev m">MED</span>Bare except clauses</div>
+      <div class="check-item"><span class="sev i">INFO</span>TODO / FIXME comments</div>
+    </div>
+    <div class="check-group">
+      <h4>🌐 JavaScript / TypeScript</h4>
+      <div class="check-item"><span class="sev c">CRIT</span>Hardcoded secrets</div>
+      <div class="check-item"><span class="sev h">HIGH</span>eval() execution</div>
+      <div class="check-item"><span class="sev h">HIGH</span>innerHTML XSS</div>
+      <div class="check-item"><span class="sev h">HIGH</span>dangerouslySetInnerHTML</div>
+      <div class="check-item"><span class="sev m">MED</span>HTTP instead of HTTPS</div>
+      <div class="check-item"><span class="sev i">INFO</span>console.log leftovers</div>
+    </div>
+    <div class="check-group">
+      <h4>🐘 PHP</h4>
+      <div class="check-item"><span class="sev c">CRIT</span>$_GET/$_POST direct use</div>
+      <div class="check-item"><span class="sev h">HIGH</span>system() / exec() / shell_exec()</div>
+      <div class="check-item"><span class="sev h">HIGH</span>Dynamic include/require (LFI)</div>
+      <div class="check-item"><span class="sev h">HIGH</span>unserialize() injection</div>
+      <div class="check-item"><span class="sev m">MED</span>MD5 / SHA1 passwords</div>
+      <div class="check-item"><span class="sev i">INFO</span>var_dump() leftovers</div>
+    </div>
+    <div class="check-group">
+      <h4>☕ Java</h4>
+      <div class="check-item"><span class="sev c">CRIT</span>Hardcoded secrets</div>
+      <div class="check-item"><span class="sev h">HIGH</span>Runtime.exec() injection</div>
+      <div class="check-item"><span class="sev h">HIGH</span>SQL string concatenation</div>
+      <div class="check-item"><span class="sev h">HIGH</span>ObjectInputStream deserialization</div>
+      <div class="check-item"><span class="sev m">MED</span>java.util.Random (not secure)</div>
+      <div class="check-item"><span class="sev m">MED</span>Empty catch blocks</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Get started</div>
+  <div class="section-sub">Three commands is all it takes.</div>
+  <div class="install-box">
+    <div class="code"><span class="c"># Install</span><br>pip install flask<br>git clone https://github.com/ahmfar32/codeguard<br>cd codeguard &amp;&amp; pip install -e .</div>
+    <div class="code"><span class="c"># Scan any project</span><br>codeguard full /path/to/your/project</div>
+    <div class="code"><span class="c"># Or use the Web UI</span><br>codeguard serve<br><span class="c"># Open http://127.0.0.1:7474</span></div>
+  </div>
+</div>
+
+<footer>
+  Built with ❤️ &nbsp;·&nbsp; <a href="https://github.com/ahmfar32/codeguard">github.com/ahmfar32/codeguard</a>
+</footer>
+
+</body>
+</html>
